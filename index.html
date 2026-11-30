@@ -146,7 +146,7 @@ button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 <section class="card">
   <h2>IV – Condições da manifestação</h2>
   <details><summary>Ler as 8 condições do documento</summary><ol id="clausulas"></ol></details>
-  <label class="chk"><input type="checkbox" id="ciente"><span>O(A) interessado(a) leu e está ciente das condições desta manifestação. <i style="color:var(--org)">*</i></span></label>
+  <label class="chk"><input type="checkbox" id="ciente"><span>O(A) interessado(a) leu e está ciente das condições desta manifestação. <small style="color:var(--mute)">(opcional)</small></span></label>
 </section>
 
 <section class="card">
@@ -541,7 +541,6 @@ function validar() {
   const em = $('email').value.trim(), emBad = !!em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
   mark('email', emBad); $('emailH').textContent = emBad ? 'E-mail parece incompleto' : ''; $('emailH').className = 'hint' + (emBad ? ' e' : '');
   if (first) { first.focus(); msg('Confira os campos marcados em vermelho.', false); return false; }
-  if (!$('ciente').checked) { $('ciente').focus(); msg('Marque a ciência das condições para gerar o PDF.', false); return false; }
   return true;
 }
 function nomeArquivo(n) {
