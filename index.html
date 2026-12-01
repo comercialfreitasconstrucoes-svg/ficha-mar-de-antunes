@@ -567,8 +567,11 @@ $('f').addEventListener('submit', async e => {
 });
 
 $('copiar').addEventListener('click', async () => {
-  const n = $('nome').value.trim().split(' ')[0] || '';
-  const t = 'Olá' + (n ? ', ' + n : '') + '! Segue a sua Manifestação de Interesse no Mar de Antunes Resort, já preenchida. Com ela você fica cadastrado(a) com prioridade de atendimento assim que o Memorial de Incorporação for registrado, sem nenhum custo ou compromisso de compra. Qualquer dúvida, estou à disposição.';
+  const cap = w => w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : '';
+  const n = cap($('nome').value.trim().split(/\s+/)[0] || '');
+  const b = $('bloco').value.trim().replace(/^bloco\s*/i, ''), u = $('unidade').value.trim().replace(/^unidade\s*/i, '');
+  const pref = u && b ? ', com a sua preferência pela unidade ' + u + ' do Bloco ' + b : u ? ', com a sua preferência pela unidade ' + u : b ? ', com a sua preferência pelo Bloco ' + b : '';
+  const t = 'Olá' + (n ? ', ' + n : '') + '! Segue a sua Manifestação de Interesse no Mar de Antunes Resort, já preenchida' + pref + '. Com ela você fica cadastrado(a) com prioridade de atendimento assim que o Memorial de Incorporação for registrado, sem nenhum custo ou compromisso de compra. Qualquer dúvida, estou à disposição.';
   try { await navigator.clipboard.writeText(t); msg('Mensagem copiada. Cole no WhatsApp ou no e-mail junto com o PDF.', true); }
   catch (e) { msg(t, true); }
 });
