@@ -151,15 +151,11 @@ button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 </section>
 
 <section class="card">
-  <h2>Local, data e assinatura</h2>
-  <div class="grid" style="margin-bottom:16px">
+  <h2>Local e data</h2>
+  <div class="grid">
     <div class="f s3"><label for="local">Local</label><input id="local" value="Recife/PE"></div>
     <div class="f s3"><label for="data">Data</label><input id="data" type="date"></div>
   </div>
-  <label>Assinatura do(a) interessado(a)</label>
-  <p class="hint" style="margin:2px 0 8px">Assine com o dedo ou o mouse. Se preferir assinar no papel, deixe em branco: o PDF sai com a linha vazia.</p>
-  <div class="sigbox" id="sigbox"><div class="ph"><span>Interessado(a)</span></div><canvas id="sig"></canvas></div>
-  <div class="row" style="margin-top:8px"><button type="button" class="sm" id="limparSig">Limpar assinatura</button></div>
 </section>
 
 <section class="card">
@@ -478,24 +474,6 @@ recalc(); setModo();
 $('f').addEventListener('input', salvar);
 $('f').addEventListener('change', salvar);
 
-// ---- assinatura
-const cv = $('sig'), ctx = cv.getContext('2d');
-let drawing = false, signed = false, last = null;
-function sizeCanvas() {
-  const r = cv.getBoundingClientRect(), dpr = Math.max(2, window.devicePixelRatio || 1);
-  const img = signed ? cv.toDataURL() : null;
-  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0a1f66'; ctx.lineWidth = 2.4;
-  if (img) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, r.width, r.height); im.src = img; }
-}
-const sigRO = new ResizeObserver(sizeCanvas); sigRO.observe(cv);
-const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-cv.addEventListener('pointerdown', e => { e.preventDefault(); drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, 1.1, 0, 7); ctx.fillStyle = '#0a1f66'; ctx.fill(); signed = true; });
-cv.addEventListener('pointermove', e => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
-['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { drawing = false; }));
-$('limparSig').addEventListener('click', () => { ctx.clearRect(0, 0, cv.width, cv.height); signed = false; });
-
 // ---- dados
 function dados() {
   const v = i => $(i).value.trim();
@@ -534,7 +512,7 @@ $('f').addEventListener('submit', async e => {
   if (!validar()) return;
   if (!window.jspdf) { msg('O gerador de PDF não carregou. Verifique a internet e recarregue a página.', false); return; }
   const d = dados();
-  const sigImg = signed ? cv.toDataURL('image/png') : null;
+  const sigImg = null;
   const btn = $('baixar'); btn.disabled = true;
   try {
     const pdf = buildPDF(window.jspdf.jsPDF, d, LOGO, sigImg);
@@ -574,7 +552,7 @@ $('copiar').addEventListener('click', async () => {
 $('nova').addEventListener('click', () => {
   if ($('nova').dataset.c !== '1') { $('nova').dataset.c = '1'; $('nova').textContent = 'Confirmar: limpar tudo?'; setTimeout(() => { $('nova').dataset.c = ''; $('nova').textContent = 'Nova ficha'; }, 4000); return; }
   IDS.forEach(i => { if (i !== 'local' && i !== 'data') $(i).value = ''; $(i).classList.remove('bad'); });
-  $('data').value = hoje(); $('entradaQ').value = '1'; $('chavesQ').value = '1'; $('modoP').checked = true; setModo(); recalc(); $('ciente').checked = false; ctx.clearRect(0, 0, cv.width, cv.height); signed = false;
+  $('data').value = hoje(); $('entradaQ').value = '1'; $('chavesQ').value = '1'; $('modoP').checked = true; setModo(); recalc(); $('ciente').checked = false;
   $('docH').textContent = ''; $('emailH').textContent = ''; $('msg').className = 'msg';
   $('nova').dataset.c = ''; $('nova').textContent = 'Nova ficha';
   try { localStorage.removeItem(KEY); } catch (e) {}
