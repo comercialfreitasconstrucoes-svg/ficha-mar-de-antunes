@@ -42,7 +42,7 @@ textarea{min-height:92px;resize:vertical}
 input:focus,textarea:focus{outline:none;border-color:var(--blueT);box-shadow:0 0 0 3px color-mix(in srgb,var(--blueT) 25%,transparent)}
 .bad{border-color:var(--err)!important}
 .hint{font-size:13px;color:var(--mute)}.hint.e{color:var(--err)}
-.nota{font-size:14px;color:var(--mute);margin:14px 0 0;font-weight:600}
+.nota{font-size:14px;color:var(--mute);margin:14px 0 0;font-weight:600}.nota+.nota{margin-top:6px}
 details{border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:14px;color:var(--mute)}
 summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--ink);font-size:15px}
 details ol{padding-left:22px;margin:0 0 12px}details li{margin-bottom:8px}
@@ -142,6 +142,7 @@ button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
     </div>
   </div>
   <p class="nota">Nota 1: a indicação de preferências destina-se exclusivamente ao cadastro e não representa disponibilidade, bloqueio, reserva ou atribuição de qualquer unidade.</p>
+  <p class="nota">Nota 2: os valores acima serão corrigidos pelo INCC até a assinatura futura do contrato.</p>
 </section>
 
 <section class="card">
@@ -359,6 +360,7 @@ function buildPDF(jsPDF, d, logo, sig) {
   obsRow();
 
   para('Nota 1: A indicação de preferências destina-se exclusivamente ao cadastro e não representa disponibilidade, bloqueio, reserva ou atribuição de qualquer unidade.', { bold: true, after: 4 });
+  para('Nota 2: Os valores acima serão corrigidos pelo INCC até a assinatura futura do contrato.', { bold: true, after: 4 });
 
   title('IV - CONDIÇÕES DA MANIFESTAÇÃO', 10);
   CLAUSULAS.forEach(function (c, i) {
