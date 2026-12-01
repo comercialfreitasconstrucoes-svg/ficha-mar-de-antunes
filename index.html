@@ -136,7 +136,6 @@ button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
           <span class="hd">Parcela</span><span class="hd r">Qtd.</span><span class="hd r">Valor unitário (R$)</span><span class="hd r">Subtotal</span>
         </div>
         <div class="tot" style="margin-top:10px"><span>Total</span><span id="total">R$ 0,00</span></div></div>
-        <p class="disc">Valores preliminares e informativos, sujeitos à confirmação após o registro do Memorial de Incorporação, conforme cláusula 04. Não constituem oferta, reserva ou proposta vinculante.</p>
         <div class="f"><label for="obs">Outras observações</label><textarea id="obs" placeholder="Preferências do cliente, vista, andar, forma de contato, etc."></textarea></div>
       </div>
     </div>
@@ -291,16 +290,10 @@ function buildPDF(jsPDF, d, logo, sig) {
       ops.push(['head', h + 3]); h += 4.6;
       sim.forEach(function (r) { ops.push(['row', r, h + 3.2]); h += 4.6; });
       ops.push(['total', h + 3.6]); h += 6;
-      doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5);
-      var disc = doc.splitTextToSize('Valores preliminares e informativos, sujeitos à confirmação após o registro do Memorial de Incorporação, conforme cláusula 04. Não constituem oferta, reserva ou proposta vinculante.', VW);
-      ops.push(['disc', disc, h + 2.8]); h += disc.length * 3.3 + 2;
     }
     if (avista) {
       ops.push(['bold', 'Simulação de pagamento para o futuro contrato (não vinculante)', 9, h + 3.2]); h += 6;
       ops.push(['avista', h + 3.4]); h += 6.4;
-      doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5);
-      var disc2 = doc.splitTextToSize('Valores preliminares e informativos, sujeitos à confirmação após o registro do Memorial de Incorporação, conforme cláusula 04. Não constituem oferta, reserva ou proposta vinculante.', VW);
-      ops.push(['disc', disc2, h + 2.8]); h += disc2.length * 3.3 + 2;
     }
     var temSim = sim.length || avista;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
