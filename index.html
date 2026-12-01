@@ -121,8 +121,9 @@ button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
   <h2>III – Preferências para futura aquisição</h2>
   <div class="fixo" style="margin-bottom:14px"><b>Empreendimento</b><span>MAR DE ANTUNES RESORT – Praia de Antunes, Maragogi/AL</span></div>
   <div class="grid">
-    <div class="f s3"><label for="tipologia">Tipologia e bloco</label><input id="tipologia" placeholder="Ex.: 2 quartos – Bloco B"></div>
-    <div class="f s3"><label for="unidade">Unidade</label><input id="unidade" placeholder="Ex.: B-204"></div>
+    <div class="f s3"><label for="bloco">Bloco</label><input id="bloco" placeholder="Ex.: C"></div>
+    <div class="f s3"><label for="unidade">Unidade</label><input id="unidade" placeholder="Ex.: 218"></div>
+    <div class="f"><label for="tipologia">Tipologia</label><input id="tipologia" placeholder="Ex.: Studio"></div>
     <div class="f"><label>Observações comerciais</label>
       <div class="obsbox">
         <h3>Simulação de pagamento para o futuro contrato <small>(não vinculante)</small></h3>
@@ -354,7 +355,7 @@ function buildPDF(jsPDF, d, logo, sig) {
   table([['Nome / Razão social', d.nome], ['CPF / CNPJ', d.doc], ['Endereço', d.endereco], ['Telefone / E-mail', contato]]);
 
   title('III - PREFERÊNCIAS PARA FUTURA AQUISIÇÃO', 10);
-  table([['Empreendimento', 'MAR DE ANTUNES RESORT - Praia de Antunes, Maragogi/AL'], ['Tipologia e bloco', d.tipologia], ['Unidade', d.unidade]], 0);
+  table([['Empreendimento', 'MAR DE ANTUNES RESORT - Praia de Antunes, Maragogi/AL'], ['Bloco e unidade', d.blocoUnidade], ['Tipologia', d.tipologia]], 0);
   obsRow();
 
   para('Nota 1: A indicação de preferências destina-se exclusivamente ao cadastro e não representa disponibilidade, bloqueio, reserva ou atribuição de qualquer unidade.', { bold: true, after: 4 });
@@ -411,7 +412,7 @@ $('sim').insertAdjacentHTML('beforeend', SIM.map(([k, l, q]) =>
   '<input id="' + k + 'Q" inputmode="numeric" aria-label="Quantidade de ' + l + '" value="' + q + '" placeholder="0">' +
   '<input id="' + k + 'V" inputmode="numeric" aria-label="Valor unitário de ' + l + '" placeholder="0,00">' +
   '<span class="st" id="' + k + 'S">R$ 0,00</span>').join(''));
-const IDS = ['nome','doc','telefone','email','rua','cep','bairro','cidade','tipologia','unidade','obs','local','data'].concat(SIM.flatMap(([k]) => [k + 'Q', k + 'V'])).concat(['avista']);
+const IDS = ['nome','doc','telefone','email','rua','cep','bairro','cidade','bloco','unidade','tipologia','obs','local','data'].concat(SIM.flatMap(([k]) => [k + 'Q', k + 'V'])).concat(['avista']);
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const KEY = 'ficha-mar-antunes-rascunho';
 
@@ -508,7 +509,7 @@ function dados() {
   const now = new Date();
   return {
     nome: v('nome'), doc: v('doc'), telefone: v('telefone'), email: v('email'), endereco: end,
-    tipologia: v('tipologia'), unidade: v('unidade'), obs: v('obs'), sim: simRows(), modo: $('modoA').checked ? 'avista' : 'parcelado', avista: money(v('avista')), local: v('local') || 'Recife/PE',
+    tipologia: v('tipologia'), blocoUnidade: [v('bloco') ? (/^bloco/i.test(v('bloco')) ? v('bloco') : 'Bloco ' + v('bloco')) : '', v('unidade') ? (/^unid/i.test(v('unidade')) ? v('unidade') : 'Unidade ' + v('unidade')) : ''].filter(Boolean).join(' - '), obs: v('obs'), sim: simRows(), modo: $('modoA').checked ? 'avista' : 'parcelado', avista: money(v('avista')), local: v('local') || 'Recife/PE',
     dataExtenso: (+d) + ' de ' + MESES[+m - 1] + ' de ' + a,
     assinadoEm: now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
   };
