@@ -155,7 +155,6 @@ button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
     <div class="f s3"><label for="local">Local</label><input id="local" value="Recife/PE"></div>
     <div class="f s3"><label for="data">Data</label><input id="data" type="date"></div>
   </div>
-  <div class="f" style="margin-bottom:16px"><label for="responsavel">Responsável pelo cadastro (carimbo da Freitas)</label><input id="responsavel" value="Erica Carneiro – Gerente Comercial"><span class="hint">Sai no carimbo eletrônico da Freitas, com data e hora em que o PDF for gerado.</span></div>
   <label>Assinatura do(a) interessado(a)</label>
   <p class="hint" style="margin:2px 0 8px">Assine com o dedo ou o mouse. Se preferir assinar no papel, deixe em branco: o PDF sai com a linha vazia.</p>
   <div class="sigbox" id="sigbox"><div class="ph"><span>Interessado(a)</span></div><canvas id="sig"></canvas></div>
@@ -369,28 +368,11 @@ function buildPDF(jsPDF, d, logo, sig) {
   para(d.local + ', ' + d.dataExtenso + '.', { justify: false, after: 4 });
 
   // signatures
-  need(50);
-  var colW = 75, x1 = M, x2 = W - M - colW, sy = y + 28;
+  need(42);
+  var colW = 75, x1 = M, x2 = W - M - colW, sy = y + 22;
   if (sig) doc.addImage(sig, 'PNG', x1 + 2, sy - 20, colW - 4, 19);
   doc.setLineWidth(0.3); doc.setDrawColor(30);
   doc.line(x1, sy, x1 + colW, sy); doc.line(x2, sy, x2 + colW, sy);
-  // carimbo eletrônico da Freitas
-  var sx = x2 + 3, sw = colW - 6, sh = 22.5, st = sy - sh - 1.5;
-  doc.setDrawColor(BLUE[0], BLUE[1], BLUE[2]); doc.setLineWidth(0.5);
-  doc.roundedRect(sx, st, sw, sh, 1.5, 1.5, 'S');
-  doc.setLineWidth(0.2); doc.roundedRect(sx + 0.9, st + 0.9, sw - 1.8, sh - 1.8, 1, 1, 'S');
-  doc.setTextColor(BLUE[0], BLUE[1], BLUE[2]);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(6.5);
-  doc.text('CARIMBO ELETRÔNICO', sx + sw / 2, st + 4, { align: 'center' });
-  doc.setFontSize(8.5); doc.text('FREITAS CONSTRUÇÕES LTDA', sx + sw / 2, st + 7.8, { align: 'center' });
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(7);
-  doc.text('CNPJ 10.846.129/0001-79', sx + sw / 2, st + 10.8, { align: 'center' });
-  var resp = (d.responsavel || 'Erica Carneiro - Gerente Comercial').replace(/[\u2013\u2014]/g, '-');
-  var rp = resp.split(/\s+-\s+/), nomeR = rp[0], cargoR = rp.slice(1).join(' - ');
-  doc.text(doc.splitTextToSize('Cadastro registrado por: ' + nomeR, sw - 4)[0], sx + sw / 2, st + 13.9, { align: 'center' });
-  if (cargoR) doc.text(doc.splitTextToSize(cargoR, sw - 4)[0], sx + sw / 2, st + 16.9, { align: 'center' });
-  doc.text('Em ' + (d.assinadoEm || ''), sx + sw / 2, st + (cargoR ? 19.9 : 16.9), { align: 'center' });
-  doc.setTextColor(INK[0], INK[1], INK[2]); doc.setDrawColor(30); doc.setLineWidth(0.3);
   doc.setFontSize(9.5); doc.setFont('helvetica', 'bold');
   doc.text('INTERESSADO(A)', x1 + colW / 2, sy + 4.5, { align: 'center' });
   doc.text('FREITAS CONSTRUÇÕES LTDA', x2 + colW / 2, sy + 4.5, { align: 'center' });
@@ -429,7 +411,7 @@ $('sim').insertAdjacentHTML('beforeend', SIM.map(([k, l, q]) =>
   '<input id="' + k + 'Q" inputmode="numeric" aria-label="Quantidade de ' + l + '" value="' + q + '" placeholder="0">' +
   '<input id="' + k + 'V" inputmode="numeric" aria-label="Valor unitário de ' + l + '" placeholder="0,00">' +
   '<span class="st" id="' + k + 'S">R$ 0,00</span>').join(''));
-const IDS = ['nome','doc','telefone','email','rua','cep','bairro','cidade','tipologia','unidade','obs','local','data','responsavel'].concat(SIM.flatMap(([k]) => [k + 'Q', k + 'V'])).concat(['avista']);
+const IDS = ['nome','doc','telefone','email','rua','cep','bairro','cidade','tipologia','unidade','obs','local','data'].concat(SIM.flatMap(([k]) => [k + 'Q', k + 'V'])).concat(['avista']);
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const KEY = 'ficha-mar-antunes-rascunho';
 
@@ -526,7 +508,7 @@ function dados() {
   const now = new Date();
   return {
     nome: v('nome'), doc: v('doc'), telefone: v('telefone'), email: v('email'), endereco: end,
-    tipologia: v('tipologia'), unidade: v('unidade'), obs: v('obs'), sim: simRows(), responsavel: v('responsavel'), modo: $('modoA').checked ? 'avista' : 'parcelado', avista: money(v('avista')), local: v('local') || 'Recife/PE',
+    tipologia: v('tipologia'), unidade: v('unidade'), obs: v('obs'), sim: simRows(), modo: $('modoA').checked ? 'avista' : 'parcelado', avista: money(v('avista')), local: v('local') || 'Recife/PE',
     dataExtenso: (+d) + ' de ' + MESES[+m - 1] + ' de ' + a,
     assinadoEm: now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
   };
@@ -592,7 +574,7 @@ $('copiar').addEventListener('click', async () => {
 
 $('nova').addEventListener('click', () => {
   if ($('nova').dataset.c !== '1') { $('nova').dataset.c = '1'; $('nova').textContent = 'Confirmar: limpar tudo?'; setTimeout(() => { $('nova').dataset.c = ''; $('nova').textContent = 'Nova ficha'; }, 4000); return; }
-  IDS.forEach(i => { if (i !== 'local' && i !== 'data' && i !== 'responsavel') $(i).value = ''; $(i).classList.remove('bad'); });
+  IDS.forEach(i => { if (i !== 'local' && i !== 'data') $(i).value = ''; $(i).classList.remove('bad'); });
   $('data').value = hoje(); $('entradaQ').value = '1'; $('chavesQ').value = '1'; $('modoP').checked = true; setModo(); recalc(); $('ciente').checked = false; ctx.clearRect(0, 0, cv.width, cv.height); signed = false;
   $('docH').textContent = ''; $('emailH').textContent = ''; $('msg').className = 'msg';
   $('nova').dataset.c = ''; $('nova').textContent = 'Nova ficha';
